@@ -1,0 +1,1529 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="RAG-Based AI Teaching Assistant - An intelligent learning assistant that answers questions from course videos using timestamped transcripts, embeddings, semantic search, and LLMs.">
+    <title>RAG AI Teaching Assistant | Project Showcase</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #080b10;
+            --surface: #10151d;
+            --surface-light: #151c26;
+            --border: #252e3b;
+            --text: #edf2f7;
+            --muted: #929eae;
+            --accent: #8ce5c0;
+            --accent-dark: #183a30;
+            --blue: #83b7ff;
+            --mono: "DM Mono", monospace;
+            --sans: "Manrope", sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 90px;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--sans);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button {
+            font: inherit;
+        }
+
+        .container {
+            width: min(1160px, 90%);
+            margin: auto;
+        }
+
+        .mono {
+            font-family: var(--mono);
+        }
+
+        .eyebrow {
+            color: var(--accent);
+            font-family: var(--mono);
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 18px;
+        }
+
+        .section {
+            padding: 105px 0;
+            border-top: 1px solid var(--border);
+        }
+
+        .section-heading {
+            max-width: 700px;
+            margin-bottom: 48px;
+        }
+
+        .section-heading h2 {
+            font-size: clamp(30px, 5vw, 45px);
+            letter-spacing: -2px;
+            line-height: 1.2;
+            margin-bottom: 16px;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: 15px;
+        }
+
+        .accent {
+            color: var(--accent);
+        }
+
+        /* Navigation */
+
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(8, 11, 16, .92);
+            backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-inner {
+            height: 72px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: -.5px;
+        }
+
+        .brand span {
+            color: var(--accent);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+        }
+
+        .nav-links a {
+            color: var(--muted);
+            font-size: 12px;
+            transition: .2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        .github-nav {
+            border: 1px solid var(--border);
+            padding: 9px 15px;
+            border-radius: 5px;
+            color: var(--text) !important;
+        }
+
+        .menu-btn {
+            display: none;
+            background: none;
+            border: 0;
+            color: white;
+            font-size: 25px;
+            cursor: pointer;
+        }
+
+        /* Hero */
+
+        .hero {
+            min-height: 690px;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            width: 550px;
+            height: 550px;
+            border: 1px solid rgba(140, 229, 192, .09);
+            border-radius: 50%;
+            right: -150px;
+            top: 50px;
+            box-shadow: 0 0 0 70px rgba(140,229,192,.015),
+                        0 0 0 140px rgba(140,229,192,.012);
+            pointer-events: none;
+        }
+
+        .hero-content {
+            max-width: 850px;
+            position: relative;
+            z-index: 1;
+            padding: 90px 0;
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid var(--border);
+            padding: 8px 13px;
+            border-radius: 4px;
+            color: var(--muted);
+            font: 11px var(--mono);
+            margin-bottom: 28px;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            background: var(--accent);
+            border-radius: 50%;
+        }
+
+        .hero h1 {
+            font-size: clamp(42px, 7vw, 76px);
+            line-height: 1.08;
+            letter-spacing: -4px;
+            font-weight: 800;
+            margin-bottom: 25px;
+        }
+
+        .hero-description {
+            max-width: 680px;
+            color: var(--muted);
+            font-size: 16px;
+            margin-bottom: 34px;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 13px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 13px 20px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 700;
+            transition: .2s;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #07120d;
+        }
+
+        .btn-primary:hover {
+            background: #b3f5d8;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent);
+        }
+
+        .hero-meta {
+            display: flex;
+            gap: 35px;
+            margin-top: 65px;
+            flex-wrap: wrap;
+        }
+
+        .meta-item strong {
+            display: block;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .meta-item span {
+            color: var(--muted);
+            font: 10px var(--mono);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Overview */
+
+        .overview-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .overview-text p {
+            color: var(--muted);
+            margin-bottom: 18px;
+            font-size: 14px;
+        }
+
+        .image-frame {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        .image-frame img {
+            display: block;
+            width: 100%;
+            height: auto;
+            min-height: 220px;
+            object-fit: contain;
+            border-radius: 4px;
+        }
+
+        .image-caption {
+            color: var(--muted);
+            font: 10px var(--mono);
+            padding: 12px 5px 3px;
+        }
+
+        /* Problem / solution */
+
+        .problem-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .info-card {
+            padding: 28px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            border-radius: 7px;
+        }
+
+        .info-card h3 {
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+        .info-card p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .info-card ul {
+            padding-left: 18px;
+            margin-top: 15px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .info-card li {
+            margin: 8px 0;
+        }
+
+        /* Workflow */
+
+        .workflow {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+
+        .step {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 24px 19px;
+            border-radius: 6px;
+            min-height: 190px;
+            position: relative;
+        }
+
+        .step-number {
+            font: 11px var(--mono);
+            color: var(--accent);
+            margin-bottom: 24px;
+        }
+
+        .step h3 {
+            font-size: 15px;
+            margin-bottom: 10px;
+        }
+
+        .step p {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .step-tag {
+            display: inline-block;
+            margin-top: 17px;
+            font: 10px var(--mono);
+            color: var(--blue);
+        }
+
+        /* Pipeline */
+
+        .pipeline {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: 30px;
+        }
+
+        .pipeline-flow {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .pipeline-node {
+            flex: 1;
+            min-width: 110px;
+            text-align: center;
+            padding: 18px 10px;
+            background: var(--surface-light);
+            border: 1px solid var(--border);
+            border-radius: 5px;
+        }
+
+        .pipeline-node strong {
+            display: block;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .pipeline-node span {
+            font: 9px var(--mono);
+            color: var(--muted);
+        }
+
+        .pipeline-arrow {
+            color: var(--accent);
+            font-size: 18px;
+        }
+
+        .pipeline-note {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 25px;
+        }
+
+        /* Example */
+
+        .example-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            align-items: start;
+        }
+
+        .question-box {
+            border: 1px solid var(--border);
+            background: var(--surface);
+            border-radius: 7px;
+            padding: 25px;
+        }
+
+        .label {
+            color: var(--accent);
+            font: 10px var(--mono);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 13px;
+        }
+
+        .question {
+            font-size: 20px;
+            font-weight: 700;
+            line-height: 1.5;
+        }
+
+        .answer {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .timestamp {
+            display: inline-block;
+            margin-top: 15px;
+            color: var(--accent);
+            font: 12px var(--mono);
+            background: var(--accent-dark);
+            padding: 7px 10px;
+            border-radius: 4px;
+        }
+
+        /* Tech stack */
+
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .tech-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            padding: 20px;
+        }
+
+        .tech-item h3 {
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .tech-item p {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        /* Architecture */
+
+        .architecture {
+            border: 1px solid var(--border);
+            background: var(--surface);
+            padding: 30px;
+            border-radius: 7px;
+            overflow-x: auto;
+        }
+
+        .architecture pre {
+            color: #b7c7d7;
+            font: 12px/2 var(--mono);
+            white-space: pre;
+        }
+
+        /* Structure */
+
+        .structure-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: 25px;
+            overflow-x: auto;
+        }
+
+        .structure-box pre {
+            color: #b7c7d7;
+            font: 12px/2 var(--mono);
+            white-space: pre;
+        }
+
+        /* Setup */
+
+        .setup-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .setup-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 23px;
+        }
+
+        .setup-card h3 {
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .setup-card p {
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 12px;
+        }
+
+        .setup-card code {
+            display: block;
+            background: #080b10;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            color: var(--accent);
+            padding: 12px;
+            font: 11px/1.8 var(--mono);
+            overflow-x: auto;
+        }
+
+        /* Roadmap */
+
+        .roadmap {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 13px;
+        }
+
+        .roadmap-item {
+            border-left: 2px solid var(--accent);
+            background: var(--surface);
+            padding: 19px 22px;
+        }
+
+        .roadmap-item h3 {
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .roadmap-item p {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        /* CTA and Footer */
+
+        .cta {
+            padding: 80px 30px;
+            text-align: center;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        .cta h2 {
+            font-size: clamp(30px, 5vw, 46px);
+            letter-spacing: -2px;
+            margin-bottom: 15px;
+        }
+
+        .cta p {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 28px;
+        }
+
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 30px 0;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .footer-inner {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        /* Responsive */
+
+        @media (max-width: 850px) {
+            .nav-links {
+                gap: 14px;
+            }
+
+            .workflow {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .tech-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .overview-grid,
+            .example-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .menu-btn {
+                display: block;
+            }
+
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 72px;
+                left: 0;
+                width: 100%;
+                padding: 25px 5%;
+                background: var(--surface);
+                border-bottom: 1px solid var(--border);
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .hero {
+                min-height: auto;
+            }
+
+            .hero h1 {
+                letter-spacing: -2px;
+            }
+
+            .hero-meta {
+                gap: 22px;
+            }
+
+            .section {
+                padding: 75px 0;
+            }
+
+            .problem-grid,
+            .setup-list,
+            .roadmap {
+                grid-template-columns: 1fr;
+            }
+
+            .pipeline-flow {
+                flex-direction: column;
+            }
+
+            .pipeline-node {
+                width: 100%;
+            }
+
+            .pipeline-arrow {
+                transform: rotate(90deg);
+            }
+
+            .workflow {
+                grid-template-columns: 1fr;
+            }
+
+            .tech-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+    <nav class="navbar">
+        <div class="container nav-inner">
+            <a href="#home" class="brand">RAG<span>.</span>TA</a>
+
+            <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">
+                ☰
+            </button>
+
+            <div class="nav-links" id="navLinks">
+                <a href="#overview">Overview</a>
+                <a href="#workflow">Workflow</a>
+                <a href="#architecture">Architecture</a>
+                <a href="#technology">Tech Stack</a>
+                <a href="#setup">Setup</a>
+                <a href="https://github.com/anishrana-glitch/RAG_based_AI_Teaching_Assistant"
+                   target="_blank" rel="noopener noreferrer" class="github-nav">
+                    GitHub ↗
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <header class="hero" id="home">
+        <div class="container">
+            <div class="hero-content">
+
+                <div class="status">
+                    <span class="status-dot"></span>
+                    AI / MACHINE LEARNING PROJECT
+                </div>
+
+                <p class="eyebrow">Intelligent Learning Systems</p>
+
+                <h1>
+                    RAG-Based AI<br>
+                    <span class="accent">Teaching Assistant.</span>
+                </h1>
+
+                <p class="hero-description">
+                    An intelligent learning assistant that transforms course videos
+                    into searchable knowledge. Ask questions, retrieve relevant
+                    concepts, and discover where topics are explained through
+                    timestamped video transcripts.
+                </p>
+
+                <div class="hero-actions">
+                    <a href="#overview" class="btn btn-primary">
+                        Explore Project →
+                    </a>
+
+                    <a href="https://github.com/anishrana-glitch/RAG_based_AI_Teaching_Assistant"
+                       target="_blank" rel="noopener noreferrer"
+                       class="btn btn-secondary">
+                        View GitHub ↗
+                    </a>
+                </div>
+
+                <div class="hero-meta">
+                    <div class="meta-item">
+                        <strong>Retrieval-Augmented Generation</strong>
+                        <span>Core Architecture</span>
+                    </div>
+
+                    <div class="meta-item">
+                        <strong>Semantic Search</strong>
+                        <span>Information Retrieval</span>
+                    </div>
+
+                    <div class="meta-item">
+                        <strong>Timestamped Transcripts</strong>
+                        <span>Video Understanding</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+    <!-- OVERVIEW -->
+    <section class="section" id="overview">
+        <div class="container">
+
+            <div class="section-heading">
+                <p class="eyebrow">01 / Project Overview</p>
+                <h2>Turning course content into <span class="accent">searchable knowledge.</span></h2>
+                <p>
+                    The project connects educational video content with
+                    language models through a Retrieval-Augmented Generation
+                    pipeline.
+                </p>
+            </div>
+
+            <div class="overview-grid">
+
+                <div class="overview-text">
+                    <p>
+                        Students often spend significant time searching through
+                        long lectures to find a particular concept. Traditional
+                        keyword searching does not always understand the meaning
+                        behind a question.
+                    </p>
+
+                    <p>
+                        This project processes course videos, extracts audio,
+                        generates timestamped transcripts, converts transcript
+                        segments into vector embeddings, and retrieves relevant
+                        content using semantic similarity.
+                    </p>
+
+                    <p>
+                        When a student asks a question, the system searches
+                        the processed course material and provides relevant
+                        context to an LLM, which generates a context-aware answer.
+                    </p>
+
+                    <p>
+                        The timestamp information helps users identify the
+                        relevant section of the original course material.
+                    </p>
+                </div>
+
+                <div class="image-frame">
+                    <img src="assets/project-concept.jpg.jpeg"
+                         alt="Conceptual diagram of video and document sources connected to an AI language model">
+                    <div class="image-caption">
+                        FIG 01 — Conceptual representation of the project
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- PROBLEM AND SOLUTION -->
+    <section class="section">
+        <div class="container">
+
+            <div class="section-heading">
+                <p class="eyebrow">02 / Problem & Solution</p>
+                <h2>Why does this <span class="accent">matter?</span></h2>
+            </div>
+
+            <div class="problem-grid">
+
+                <div class="info-card">
+                    <h3>The Problem</h3>
+                    <p>
+                        Learning from long-form educational videos can make
+                        information retrieval difficult.
+                    </p>
+                    <ul>
+                        <li>Finding a specific topic requires manually searching videos.</li>
+                        <li>Keyword searches may miss semantically related content.</li>
+                        <li>Students may need to replay large portions of lectures.</li>
+                        <li>Course knowledge is often spread across multiple lessons.</li>
+                    </ul>
+                </div>
+
+                <div class="info-card">
+                    <h3 class="accent">The Proposed Solution</h3>
+                    <p>
+                        A retrieval-based AI assistant that connects questions
+                        to relevant course material.
+                    </p>
+                    <ul>
+                        <li>Automatically processes video and audio files.</li>
+                        <li>Creates timestamped transcripts.</li>
+                        <li>Uses embeddings for semantic retrieval.</li>
+                        <li>Generates answers using retrieved course context.</li>
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- WORKFLOW -->
+    <section class="section" id="workflow">
+        <div class="container">
+
+            <div class="section-heading">
+                <p class="eyebrow">03 / End-to-End Workflow</p>
+                <h2>How the system <span class="accent">works.</span></h2>
+                <p>
+                    The pipeline converts raw educational videos into
+                    searchable, retrievable knowledge.
+                </p>
+            </div>
+
+            <div class="workflow">
+
+                <div class="step">
+                    <div class="step-number">STEP 01</div>
+                    <h3>Video to Audio</h3>
+                    <p>
+                        FFmpeg extracts audio from supported course video files
+                        and prepares it for transcription.
+                    </p>
+                    <span class="step-tag">FFmpeg</span>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">STEP 02</div>
+                    <h3>Audio Transcription</h3>
+                    <p>
+                        Whisper converts audio into text while preserving
+                        segment-level timestamps.
+                    </p>
+                    <span class="step-tag">OpenAI Whisper</span>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">STEP 03</div>
+                    <h3>Transcript Processing</h3>
+                    <p>
+                        Transcript segments and their metadata are organized
+                        and stored in structured JSON files.
+                    </p>
+                    <span class="step-tag">Python / JSON</span>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">STEP 04</div>
+                    <h3>Embedding Generation</h3>
+                    <p>
+                        Text segments are converted into numerical vector
+                        representations.
+                    </p>
+                    <span class="step-tag">Ollama Embeddings</span>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">STEP 05</div>
+                    <h3>Vector Storage</h3>
+                    <p>
+                        Embeddings and associated metadata are organized
+                        for efficient retrieval.
+                    </p>
+                    <span class="step-tag">Pandas / Joblib</span>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">STEP 06</div>
+                    <h3>Semantic Retrieval</h3>
+                    <p>
+                        A user's question is embedded and compared with
+                        stored vectors using cosine similarity.
+                    </p>
+                    <span class="step-tag">Cosine Similarity</span>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">STEP 07</div>
+                    <h3>Context Construction</h3>
+                    <p>
+                        The most relevant transcript segments are selected
+                        and added to the LLM prompt.
+                    </p>
+                    <span class="step-tag">RAG Pipeline</span>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">STEP 08</div>
+                    <h3>Answer Generation</h3>
+                    <p>
+                        The language model uses the retrieved context
+                        to generate a relevant response.
+                    </p>
+                    <span class="step-tag">Ollama / LLM</span>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- PIPELINE -->
+    <section class="section">
+        <div class="container">
+
+            <div class="section-heading">
+                <p class="eyebrow">04 / System Pipeline</p>
+                <h2>From raw videos to <span class="accent">intelligent answers.</span></h2>
+            </div>
+
+            <div class="pipeline">
+
+                <div class="pipeline-flow">
+
+                    <div class="pipeline-node">
+                        <strong>Course Videos</strong>
+                        <span>INPUT</span>
+                    </div>
+
+                    <span class="pipeline-arrow">→</span>
+
+                    <div class="pipeline-node">
+                        <strong>Audio</strong>
+                        <span>FFMPEG</span>
+                    </div>
+
+                    <span class="pipeline-arrow">→</span>
+
+                    <div class="pipeline-node">
+                        <strong>Transcripts</strong>
+                        <span>WHISPER</span>
+                    </div>
+
+                    <span class="pipeline-arrow">→</span>
+
+                    <div class="pipeline-node">
+                        <strong>Embeddings</strong>
+                        <span>OLLAMA</span>
+                    </div>
+
+                </div>
+
+                <div style="text-align:center;color:var(--accent);padding:15px;">
+                    ↓
+                </div>
+
+                <div class="pipeline-flow">
+
+                    <div class="pipeline-node">
+                        <strong>Vector Data</strong>
+                        <span>JOBLIB / PANDAS</span>
+                    </div>
+
+                    <span class="pipeline-arrow">→</span>
+
+                    <div class="pipeline-node">
+                        <strong>Retrieval</strong>
+                        <span>TOP-K SEARCH</span>
+                    </div>
+
+                    <span class="pipeline-arrow">→</span>
+
+                    <div class="pipeline-node">
+                        <strong>LLM</strong>
+                        <span>CONTEXT PROMPT</span>
+                    </div>
+
+                    <span class="pipeline-arrow">→</span>
+
+                    <div class="pipeline-node">
+                        <strong>AI Answer</strong>
+                        <span>OUTPUT</span>
+                    </div>
+
+                </div>
+
+                <p class="pipeline-note">
+                    The indexing process prepares course material in advance.
+                    During a query, the question is embedded, relevant segments
+                    are retrieved, and the retrieved context is passed to the
+                    language model.
+                </p>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- EXAMPLE -->
+    <section class="section">
+        <div class="container">
+
+            <div class="section-heading">
+                <p class="eyebrow">05 / Example Interaction</p>
+                <h2>Ask questions. Find <span class="accent">where concepts are taught.</span></h2>
+                <p>
+                    An example of the intended experience using course content.
+                </p>
+            </div>
+
+            <div class="example-grid">
+
+                <div class="question-box">
+                    <div class="label">Example User Question</div>
+
+                    <div class="question">
+                        Where are JOINs taught in the Ultimate Data Science Course?
+                    </div>
+
+                    <div class="answer">
+                        The assistant retrieves transcript segments related
+                        to SQL JOINs and uses them to construct a relevant answer.
+                        The associated timestamp can help the student locate
+                        the explanation in the original lesson.
+                    </div>
+
+                    <span class="timestamp">Timestamp from retrieved segment</span>
+                </div>
+
+                <div class="image-frame">
+                    <img src="assets/join-question-example.jpg.jpeg"
+                         alt="Example question about finding where JOINs are taught in a course">
+                    <div class="image-caption">
+                        FIG 02 — Example project question
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ARCHITECTURE -->
+    <section class="section" id="architecture">
+        <div class="container">
+
+            <div class="section-heading">
+                <p class="eyebrow">06 / Technical Architecture</p>
+                <h2>Inside the <span class="accent">system architecture.</span></h2>
+                <p>
+                    The project is divided into preprocessing, indexing,
+                    retrieval, and response-generation stages.
+                </p>
+            </div>
+
+            <div class="architecture">
+                <pre>
+                 ┌──────────────────────────┐
+                 │      COURSE VIDEOS       │
+                 └────────────┬─────────────┘
+                              │
+                              ▼
+                 ┌──────────────────────────┐
+                 │     VIDEO TO AUDIO       │
+                 │         FFmpeg           │
+                 └────────────┬─────────────┘
+                              │
+                              ▼
+                 ┌──────────────────────────┐
+                 │   SPEECH TRANSCRIPTION   │
+                 │        Whisper           │
+                 └────────────┬─────────────┘
+                              │
+                              ▼
+                 ┌──────────────────────────┐
+                 │  TIMESTAMPED TRANSCRIPTS │
+                 │        JSON              │
+                 └────────────┬─────────────┘
+                              │
+                              ▼
+                 ┌──────────────────────────┐
+                 │   EMBEDDING GENERATION   │
+                 │        Ollama            │
+                 └────────────┬─────────────┘
+                              │
+                              ▼
+                 ┌──────────────────────────┐
+                 │   VECTOR DATA STORAGE    │
+                 │    Pandas / Joblib       │
+                 └────────────┬─────────────┘
+                              │
+                              │
+       USER QUESTION ─────────┤
+              │               │
+              ▼               ▼
+       ┌─────────────┐  ┌──────────────────┐
+       │   QUESTION  │  │ COSINE SIMILARITY│
+       │  EMBEDDING  │  │    RETRIEVAL     │
+       └──────┬──────┘  └────────┬─────────┘
+              │                  │
+              └────────┬─────────┘
+                       ▼
+              ┌──────────────────┐
+              │ RETRIEVED CONTEXT│
+              └────────┬─────────┘
+                       ▼
+              ┌──────────────────┐
+              │    RAG PROMPT    │
+              └────────┬─────────┘
+                       ▼
+              ┌──────────────────┐
+              │   LANGUAGE MODEL │
+              │      Ollama      │
+              └────────┬─────────┘
+                       ▼
+              ┌──────────────────┐
+              │   FINAL ANSWER   │
+              │ + SOURCE CONTEXT │
+              └──────────────────┘
+                </pre>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- TECH STACK -->
+    <section class="section" id="technology">
+        <div class="container">
+
+            <div class="section-heading">
+                <p class="eyebrow">07 / Technologies</p>
+                <h2>Technology <span class="accent">stack.</span></h2>
+                <p>
+                    Tools and libraries used in the processing,
+                    retrieval, and generation pipeline.
+                </p>
+            </div>
+
+            <div class="tech-grid">
+
+                <div class="tech-item">
+                    <h3>Python</h3>
+                    <p>Core programming language for the processing pipeline.</p>
+                </div>
+
+                <div class="tech-item">
+                    <h3>FFmpeg</h3>
+                    <p>Audio extraction from video files.</p>
+                </div>
+
+                <div class="tech-item">
+                    <h3>OpenAI Whisper</h3>
+                    <p>Speech-to-text transcription with timestamps.</p>
+                </div>
+
+                <div class="tech-item">
+                    <h3>Ollama</h3>
+                    <p>Local model runtime for embeddings and language generation.</p>
+                </div>
+
+                <div class="tech-item">
+                    <h3>NumPy</h3>
+                    <p>Numerical operations and vector calculations.</p>
+                </div>
+
+                <div class="tech-item">
+                    <h3>Pandas</h3>
+                    <p>Structured data organization and processing.</p>
+                </div>
+
+                <div class="tech-item">
+                    <h3>Scikit-learn</h3>
+                    <p>Cosine similarity for semantic retrieval.</p>
+                </div>
+
+                <div class="tech-item">
+                    <h3>Joblib</h3>
+                    <p>Persistence of processed vector data.</p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- PROJECT STRUCTURE -->
+    <section class="section">
+        <div class="container">
+
+            <div class="section-heading">
+                <p class="eyebrow">08 / Code Organization</p>
+                <h2>Project <span class="accent">structure.</span></h2>
+                <p>
+                    The processing pipeline is separated into focused
+                    modules to make development and maintenance easier.
+                </p>
+            </div>
+
+            <div class="structure-box">
+                <pre>
+RAG_AI_Teaching_Assistant/
+│
+├── assets/
+│
+├── videos/
+│   └── course video files
+│
+├── mp3s/
+│   └── extracted audio files
+│
+├── jsons/
+│   └── timestamped transcript files
+│
+├── video_to_mp3.py
+│   └── Extract audio from videos
+│
+├── mp3_to_json.py
+│   └── Transcribe audio using Whisper
+│
+├── preprocess_json.py
+│   └── Generate embeddings and prepare vector data
+│
+├── process_incoming.py
+│   └── Retrieve context and generate answers
+│
+├── config.py
+│   └── Centralized project configuration
+│
+├── requirements.txt
+│   └── Python dependencies
+│
+├── .env.example
+│   └── Example environment configuration
+│
+├── .gitignore
+│
+└── README.md
+                </pre>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- SETUP -->
+    <section class="section" id="setup">
+        <div class="container">
+
+            <div class="section-heading">
+                <p class="eyebrow">09 / Getting Started</p>
+                <h2>Run the project <span class="accent">locally.</span></h2>
+                <p>
+                    Basic setup instructions for running the Python-based
+                    pipeline on a local development machine.
+                </p>
+            </div>
+
+            <div class="setup-list">
+
+                <div class="setup-card">
+                    <h3>01. Clone the repository</h3>
+                    <p>Download the project source code.</p>
+                    <code>git clone https://github.com/anishrana-glitch/RAG_based_AI_Teaching_Assistant.git<br>cd RAG_based_AI_Teaching_Assistant</code>
+                </div>
+
+                <div class="setup-card">
+                    <h3>02. Create virtual environment</h3>
+                    <p>Set up an isolated Python environment.</p>
+                    <code>python -m venv venv<br>venv\Scripts\activate</code>
+                </div>
+
+                <div class="setup-card">
+                    <h3>03. Install dependencies</h3>
+                    <p>Install the required Python packages.</p>
+                    <code>pip install -r requirements.txt</code>
+                </div>
+
+                <div class="setup-card">
+                    <h3>04. Configure Ollama</h3>
+                    <p>Install and run Ollama, then configure the required embedding and LLM models.</p>
+                    <code>ollama serve<br>ollama pull llama3.2</code>
+                </div>
+
+                <div class="setup-card">
+                    <h3>05. Process course videos</h3>
+                    <p>Extract audio and generate timestamped transcripts.</p>
+                    <code>python video_to_mp3.py<br>python mp3_to_json.py</code>
+                </div>
+
+                <div class="setup-card">
+                    <h3>06. Prepare and query</h3>
+                    <p>Generate vector data and run the question-answering pipeline.</p>
+                    <code>python preprocess_json.py<br>python process_incoming.py</code>
+                </div>
+
+            </div>
+
+            <p style="color:var(--muted);font-size:12px;margin-top:20px;">
+                Note: These are the intended pipeline commands. Check the
+                repository README and config.py for the exact model names,
+                dependencies, and configuration required by your current version.
+                FFmpeg and Ollama must also be installed separately.
+            </p>
+
+        </div>
+    </section>
+
+    <!-- ROADMAP -->
+    <section class="section">
+        <div class="container">
+
+            <div class="section-heading">
+                <p class="eyebrow">10 / Future Scope</p>
+                <h2>What's <span class="accent">next?</span></h2>
+                <p>
+                    Potential improvements that can extend the system
+                    beyond its current processing and retrieval pipeline.
+                </p>
+            </div>
+
+            <div class="roadmap">
+
+                <div class="roadmap-item">
+                    <h3>Improved Chunking</h3>
+                    <p>
+                        Merge related transcript segments while preserving
+                        context and timestamps.
+                    </p>
+                </div>
+
+                <div class="roadmap-item">
+                    <h3>Advanced Retrieval</h3>
+                    <p>
+                        Explore hybrid search and improved ranking
+                        for more relevant results.
+                    </p>
+                </div>
+
+                <div class="roadmap-item">
+                    <h3>Interactive Web Interface</h3>
+                    <p>
+                        Build a dedicated interface for uploading courses
+                        and asking questions.
+                    </p>
+                </div>
+
+                <div class="roadmap-item">
+                    <h3>Source-linked Answers</h3>
+                    <p>
+                        Present relevant course references and clickable
+                        timestamps alongside responses.
+                    </p>
+                </div>
+
+                <div class="roadmap-item">
+                    <h3>Multiple Content Formats</h3>
+                    <p>
+                        Extend knowledge retrieval to PDFs, documents,
+                        and other learning resources.
+                    </p>
+                </div>
+
+                <div class="roadmap-item">
+                    <h3>Evaluation & Optimization</h3>
+                    <p>
+                        Evaluate retrieval relevance, answer quality,
+                        response time, and system efficiency.
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="section">
+        <div class="container">
+
+            <div class="cta">
+                <p class="eyebrow">Explore the Source Code</p>
+
+                <h2>Knowledge should be <span class="accent">easy to find.</span></h2>
+
+                <p>
+                    Explore the implementation, understand the pipeline,
+                    and follow the development of this project.
+                </p>
+
+                <a href="https://github.com/anishrana-glitch/RAG_based_AI_Teaching_Assistant"
+                   target="_blank" rel="noopener noreferrer"
+                   class="btn btn-primary">
+                    Explore GitHub Repository ↗
+                </a>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="container footer-inner">
+            <div>
+                RAG-Based AI Teaching Assistant
+            </div>
+
+            <div>
+                Built with Python, RAG & LLMs
+            </div>
+
+            <div>
+                © 2026 Project Showcase
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const menuBtn = document.getElementById("menuBtn");
+        const navLinks = document.getElementById("navLinks");
+
+        menuBtn.addEventListener("click", () => {
+            navLinks.classList.toggle("active");
+        });
+
+        document.querySelectorAll(".nav-links a").forEach(link => {
+            link.addEventListener("click", () => {
+                navLinks.classList.remove("active");
+            });
+        });
+    </script>
+
+</body>
+</html>
